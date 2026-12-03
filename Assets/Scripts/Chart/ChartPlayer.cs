@@ -84,6 +84,8 @@ namespace TjaPlayer
         [SerializeField] float leadInSeconds = 2f;
         [Tooltip("音ズレ補正(秒)。+で譜面が遅れて流れる")]
         [SerializeField] float audioOffsetSeconds = 0f;
+        [Tooltip("音源の終わりから、終了とみなすまでの余裕(秒)。最後の見逃し判定を済ませるため")]
+        [SerializeField] float finishMarginSeconds = 0.5f;
 
         [Header("Layout (1 unit = 100px)")]
         [Tooltip("判定円。このTransformのX/Yがノーツの判定位置・レーン中央になる")]
@@ -102,6 +104,8 @@ namespace TjaPlayer
         // --- 外部公開(判定側で使う) ---
         public double SongTime { get; private set; }   // 音源の再生位置(秒)。再生前はマイナス
         public bool IsPlaying { get; private set; }
+        public bool IsFinished { get; private set; }
+        public event Action Finished;                  // 曲の終了時に1回だけ呼ばれる
         public TjaSong Song { get; private set; }
         public IReadOnlyList<TjaNote> Notes { get { return notes; } }
         public TjaCourse CourseData { get; private set; }
@@ -121,6 +125,7 @@ namespace TjaPlayer
         int noteCull, barCull;   // これより前のノーツ・小節線は処理済み
 
         double dspStart;
+        double endTime;          // この時刻(音源基準の秒)で終了
         double lastDsp, lastReal, smoothedDsp;
 
         float camX, halfWidth;
@@ -195,6 +200,13 @@ namespace TjaPlayer
             if (bars.Count > 0) first = Math.Min(first, bars[0].Time);
             float lead = Mathf.Max(leadInSeconds, (float)(-first) + 1f);
 
+            // 終了時刻 = 音源の長さと最後のノーツの終了の遅いほう + 余裕
+            double lastEnd = clip.length;
+            for (int i = 0; i < notes.Count; i++)
+                if (notes[i].EndTime > lastEnd) lastEnd = notes[i].EndTime;
+            endTime = lastEnd + finishMarginSeconds;
+            IsFinished = false;
+
             audioSource.clip = clip;
             dspStart = AudioSettings.dspTime + lead;
             audioSource.PlayScheduled(dspStart);
@@ -254,6 +266,12 @@ namespace TjaPlayer
             if (!IsPlaying || judgeLine == null) return;
 
             SongTime = GetSmoothedDsp() - dspStart - audioOffsetSeconds;
+
+            if (!IsFinished && SongTime >= endTime)
+            {
+                IsFinished = true;
+                if (Finished != null) Finished();
+            }
 
             float judgeX = judgeLine.position.x;
             float y = judgeLine.position.y;

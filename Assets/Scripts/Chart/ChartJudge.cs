@@ -90,6 +90,7 @@ namespace TjaPlayer
         public int GoodCount { get; private set; }
         public int OkCount { get; private set; }
         public int BadCount { get; private set; }     // 見逃し + 色違い
+        public int TotalHitNotes { get; private set; }   // ドン/カッの総数
         public int RollCount { get; private set; }    // 連打の総打数
 
         public event Action<JudgeEvent> OnJudged;
@@ -131,6 +132,10 @@ namespace TjaPlayer
         {
             notes = player.Notes;
             done = new bool[notes.Count];
+
+            TotalHitNotes = 0;
+            for (int i = 0; i < notes.Count; i++)
+                if (notes[i].IsHitNote) TotalHitNotes++;
             cursor = 0;
 
             var c = player.CourseData;

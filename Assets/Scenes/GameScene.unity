@@ -366,6 +366,56 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 252576841}
   m_CullTransparentMesh: 1
+--- !u!1 &384137705
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 384137706}
+  - component: {fileID: 384137707}
+  m_Layer: 0
+  m_Name: ChartFlow
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &384137706
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 384137705}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 2.32771, y: -5.09617, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &384137707
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 384137705}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: edce07edc2ec64c0198e7d0799de8b25, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TjaPlayer.ChartFlow
+  player: {fileID: 1800154342}
+  judge: {fileID: 1835219050}
+  waitSeconds: 3
+  resultSceneName: ResultScene
+  resultScreen: {fileID: 0}
+  hideOnResult: []
 --- !u!1 &393079582
 GameObject:
   m_ObjectHideFlags: 0
@@ -1842,7 +1892,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: 2.38, y: 0, z: 0}
-  m_LocalScale: {x: 14.5, y: 1, z: 1}
+  m_LocalScale: {x: 1.2, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
@@ -1882,6 +1932,7 @@ MonoBehaviour:
   branch: 1
   leadInSeconds: 2
   audioOffsetSeconds: 0
+  finishMarginSeconds: 0.5
   judgeLine: {fileID: 986027084}
   measureUnits: 12.8
   hiSpeed: 1
@@ -2222,6 +2273,7 @@ SceneRoots:
   - {fileID: 1835219049}
   - {fileID: 1177895048}
   - {fileID: 803165034}
+  - {fileID: 384137706}
   - {fileID: 1610242317}
   - {fileID: 525359954}
   - {fileID: 1697388192}

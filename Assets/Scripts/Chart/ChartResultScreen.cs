@@ -1,0 +1,138 @@
+// ChartResultScreen.cs
+// リザルト画面。ChartFlow から Show() で呼ぶか、
+// リザルト専用シーンに置いて「Show From Last On Start」をオンにする。
+
+using TMPro;
+using UnityEngine;
+using UnityEngine.Events;
+
+namespace TjaPlayer
+{
+    public class ChartResultScreen : MonoBehaviour
+    {
+        [Tooltip("表示/非表示を切り替えるパネル全体。同じシーンで使う場合は最初は非アクティブにしておく")]
+        [SerializeField] GameObject root;
+
+        [Header("テキスト")]
+        [SerializeField] TMP_Text titleText;
+        [SerializeField] TMP_Text subtitleText;
+        [SerializeField] TMP_Text scoreText;
+        [SerializeField] TMP_Text goodText;
+        [SerializeField] TMP_Text okText;
+        [SerializeField] TMP_Text badText;
+        [SerializeField] TMP_Text rollText;
+        [SerializeField] TMP_Text maxComboText;
+        [Tooltip("全良 / フルコンボの表示(該当しなければ非表示)")]
+        [SerializeField] TMP_Text awardText;
+        [SerializeField] string allGoodLabel = "全良";
+        [SerializeField] string fullComboLabel = "フルコンボ";
+
+        [Header("演出・操作")]
+        [Tooltip("スコアが0から結果の値まで増える時間(秒)")]
+        [SerializeField] float scoreCountUpSeconds = 1.5f;
+        [Tooltip("表示直後はこの時間だけ入力を受け付けない(連打の持ち越し防止)")]
+        [SerializeField] float inputLockSeconds = 1f;
+        [Tooltip("専用シーンで使う場合: 開始時に ChartResultData.Last を表示する")]
+        [SerializeField] bool showFromLastOnStart = false;
+
+        [Tooltip("ドン/カッのキー(F/J/D/K)が押されたときに呼ばれる。シーン移動などをここに登録")]
+        public UnityEvent onContinue;
+
+        ChartResultData data;
+        bool shown;
+        float timer;
+        int lastScoreText = -1;
+        readonly System.Collections.Generic.List<HitType> input = new System.Collections.Generic.List<HitType>();
+
+        void Start()
+        {
+            if (showFromLastOnStart && ChartResultData.Last != null)
+            {
+                Show(ChartResultData.Last);
+            }
+        }
+
+        public void Show(ChartResultData result)
+        {
+            data = result;
+            shown = true;
+            timer = 0f;
+            lastScoreText = -1;
+
+            if (root != null) root.SetActive(true);
+
+            SetLabel(titleText, result.Title);
+            SetLabel(subtitleText, result.Subtitle);
+
+            SetNumber(goodText, result.GoodCount);
+            SetNumber(okText, result.OkCount);
+            SetNumber(badText, result.BadCount);
+            SetNumber(rollText, result.RollCount);
+            SetNumber(maxComboText, result.MaxCombo);
+            SetNumber(scoreText, 0);
+
+            if (awardText != null)
+            {
+                string label = result.IsAllGood ? allGoodLabel :
+                               result.IsFullCombo ? fullComboLabel : "";
+                SetLabel(awardText, label);
+            }
+        }
+
+        void Update()
+        {
+            if (!shown) return;
+
+            timer += Time.deltaTime;
+
+            // スコアのカウントアップ(最初は速く、終わりに向かってゆっくり)
+            if (scoreText != null)
+            {
+                float t = scoreCountUpSeconds <= 0f ? 1f : Mathf.Clamp01(timer / scoreCountUpSeconds);
+                float eased = 1f - (1f - t) * (1f - t);
+                int v = (int)(data.Score * eased);
+                if (t >= 1f) v = data.Score;
+                if (v != lastScoreText)
+                {
+                    lastScoreText = v;
+                    scoreText.SetText("{0}", v);
+                }
+            }
+
+            // 決定入力
+            if (timer >= inputLockSeconds)
+            {
+                JudgeInput.Poll(input);
+                if (input.Count > 0)
+                {
+                    shown = false;   // 二重に呼ばない
+                    onContinue.Invoke();
+                }
+            }
+        }
+
+        // ------------------------------------------------------------
+
+        static void SetNumber(TMP_Text text, int value)
+        {
+            if (text != null) text.SetText("{0}", value);
+        }
+
+        /// <summary>文字を設定する。空なら非表示にする(Dynamicフォントは先に文字を生成する)</summary>
+        static void SetLabel(TMP_Text text, string value)
+        {
+            if (text == null) return;
+
+            bool has = !string.IsNullOrEmpty(value);
+            text.gameObject.SetActive(has);
+            if (!has) return;
+
+            if (text.font != null)
+            {
+                string missing;
+                text.font.TryAddCharacters(value, out missing);
+            }
+            text.text = value;
+        }
+    }
+}
