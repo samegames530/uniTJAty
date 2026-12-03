@@ -767,8 +767,8 @@ MonoBehaviour:
   balloonBreakPoints: 5000
   balloonAcceptsRim: 0
   se: {fileID: 1800154343}
-  donSe: {fileID: 0}
-  kaSe: {fileID: 0}
+  donSe: {fileID: 8300000, guid: 84a63d34e4afe417990339a5a1fdc6a4, type: 3}
+  kaSe: {fileID: 8300000, guid: 84a63d34e4afe417990339a5a1fdc6a4, type: 3}
   autoPlay: 0
   autoRollPerSecond: 15
   showDebugGui: 1
