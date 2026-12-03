@@ -342,17 +342,33 @@ namespace TjaPlayer
         }
 
         /// <summary>
-        /// 1ノーツの得点。SCOREINIT + SCOREDIFF × (コンボ数-1、最大99) を基本に、
+        /// 1ノーツの得点。SCOREINIT + SCOREDIFF × コンボ倍率 を基本に、
         /// 可は半分、ゴーゴータイムは1.2倍、10点単位で切り捨て。
-        /// 計算式を変えたい場合はここだけ直す。
+        /// コンボ数はこのノーツを叩いたあとの値で数える。
         /// </summary>
         int CalcPoints(TjaNote n, JudgeResult r)
         {
-            int mult = Mathf.Max(0, Mathf.Min(Combo, 100) - 1);
-            double p = scoreInit + (double)scoreDiff * mult;
+            double p = scoreInit + (double)scoreDiff * ComboMultiplier(Combo);
             if (r == JudgeResult.Ok) p *= 0.5;
             if (n.Gogo) p *= 1.2;
             return (int)(p / 10.0) * 10;
+        }
+
+        /// <summary>
+        /// コンボ数に応じた SCOREDIFF の倍率。
+        ///   1〜9    : 0倍(SCOREINIT のみ)
+        ///   10〜29  : 1倍
+        ///   30〜49  : 2倍
+        ///   50〜99  : 4倍
+        ///   100〜   : 8倍
+        /// </summary>
+        static int ComboMultiplier(int combo)
+        {
+            if (combo >= 100) return 8;
+            if (combo >= 50) return 4;
+            if (combo >= 30) return 2;
+            if (combo >= 10) return 1;
+            return 0;
         }
 
         void PlaySe(HitType type)

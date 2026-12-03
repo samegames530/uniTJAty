@@ -105,11 +105,13 @@ namespace TjaPlayer
         public TjaSong Song { get; private set; }
         public IReadOnlyList<TjaNote> Notes { get { return notes; } }
         public TjaCourse CourseData { get; private set; }
+        public IReadOnlyList<TjaGogoRange> GogoRanges { get { return gogoRanges; } }
 
         // --- 内部 ---
         AudioSource audioSource;
         List<TjaNote> notes = new List<TjaNote>();
         List<TjaBarLine> bars = new List<TjaBarLine>();
+        List<TjaGogoRange> gogoRanges = new List<TjaGogoRange>();
 
         NoteView[] noteViews;
         bool[] noteHidden;       // 叩かれて消えたノーツ
@@ -154,6 +156,7 @@ namespace TjaPlayer
             CourseData = c;
             notes = c.GetNotes(branch);
             bars = c.GetBarLines(branch);
+            gogoRanges = c.GetGogoRanges(branch);
 
             // --- 音源 ---
             string wavePath = Path.Combine(Path.GetDirectoryName(path), Song.Wave);

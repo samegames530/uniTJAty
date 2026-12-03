@@ -82,6 +82,14 @@ namespace TjaPlayer
         public double Param2;   // 玄人譜面/達人譜面への閾値
     }
 
+    /// <summary>ゴーゴータイムの区間(音源基準の秒)</summary>
+    public class TjaGogoRange
+    {
+        public double Start;
+        public double End;
+        public BranchType Branch;
+    }
+
     public class TjaCourse
     {
         public CourseType Course = CourseType.Oni;
@@ -94,6 +102,7 @@ namespace TjaPlayer
         public List<TjaNote> Notes = new List<TjaNote>();
         public List<TjaBarLine> BarLines = new List<TjaBarLine>();
         public List<TjaBranchPoint> BranchPoints = new List<TjaBranchPoint>();
+        public List<TjaGogoRange> GogoRanges = new List<TjaGogoRange>();
 
         public bool HasBranch
         {
@@ -114,6 +123,14 @@ namespace TjaPlayer
             return BarLines
                 .Where(b => b.Branch == BranchType.Common || b.Branch == branch)
                 .OrderBy(b => b.Time)
+                .ToList();
+        }
+
+        public List<TjaGogoRange> GetGogoRanges(BranchType branch)
+        {
+            return GogoRanges
+                .Where(g => g.Branch == BranchType.Common || g.Branch == branch)
+                .OrderBy(g => g.Start)
                 .ToList();
         }
 
@@ -205,6 +222,7 @@ namespace TjaPlayer
             public int MeasureNum = 4;
             public int MeasureDen = 4;
             public bool Gogo;
+            public double GogoStart;     // 現在のゴーゴー区間の開始時刻
             public bool BarLine = true;
             public int BalloonIndex;
 
@@ -317,6 +335,13 @@ namespace TjaPlayer
         static void EndChart(Context ctx)
         {
             if (ctx.Entries.Count > 0) FlushMeasure(ctx);   // 最後の「,」忘れ対策
+
+            // #GOGOEND が無いまま終わった場合は、譜面の終わりで閉じる
+            if (ctx.State.Gogo)
+            {
+                AddGogoRange(ctx, ctx.State.GogoStart, ctx.State.Time);
+                ctx.State.Gogo = false;
+            }
 
             if (!ctx.Skip)
                 ctx.Song.Courses[ctx.Course.Course] = ctx.Course;
@@ -440,7 +465,7 @@ namespace TjaPlayer
             {
                 if (!e.IsNote)
                 {
-                    ApplyCommand(s, e);
+                    ApplyCommand(ctx, e);
                     continue;
                 }
 
@@ -456,8 +481,9 @@ namespace TjaPlayer
             ctx.Entries.Clear();
         }
 
-        static void ApplyCommand(ParseState s, Entry e)
+        static void ApplyCommand(Context ctx, Entry e)
         {
+            var s = ctx.State;
             switch (e.Name)
             {
                 case "BPMCHANGE":
@@ -472,9 +498,32 @@ namespace TjaPlayer
                 case "DELAY":
                     s.Time += ParseDouble(e.Arg, 0);
                     break;
-                case "GOGOSTART": s.Gogo = true; break;
-                case "GOGOEND": s.Gogo = false; break;
+                case "GOGOSTART":
+                    if (!s.Gogo)
+                    {
+                        s.Gogo = true;
+                        s.GogoStart = s.Time;
+                    }
+                    break;
+                case "GOGOEND":
+                    if (s.Gogo)
+                    {
+                        s.Gogo = false;
+                        AddGogoRange(ctx, s.GogoStart, s.Time);
+                    }
+                    break;
             }
+        }
+
+        static void AddGogoRange(Context ctx, double start, double end)
+        {
+            if (ctx.Skip || end <= start) return;
+            ctx.Course.GogoRanges.Add(new TjaGogoRange
+            {
+                Start = start,
+                End = end,
+                Branch = ctx.Branch
+            });
         }
 
         static void EmitNote(Context ctx, char c)
