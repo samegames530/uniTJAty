@@ -21,6 +21,13 @@ namespace TjaPlayer
     {
         [SerializeField] ChartJudge judge;
 
+        [Header("曲名")]
+        [Tooltip("曲名・サブタイトルの取得元")]
+        [SerializeField] ChartPlayer player;
+        [SerializeField] TMP_Text titleText;
+        [Tooltip("TJAの SUBTITLE。空なら非表示(任意)")]
+        [SerializeField] TMP_Text subtitleText;
+
         [Header("コンボ")]
         [SerializeField] TMP_Text comboText;
         [Tooltip("「コンボ」の文字など。コンボ数と同時に表示/非表示になる(任意)")]
@@ -63,6 +70,7 @@ namespace TjaPlayer
         [SerializeField] float judgeRise = 20f;
 
         // --- 内部 ---
+        bool titleShown;
         int shownCombo;
         float punchTimer;
 
@@ -92,6 +100,10 @@ namespace TjaPlayer
         {
             SetComboVisible(false);
             if (scoreText != null) scoreText.SetText("0");
+
+            // 曲名は譜面の読み込みが終わってから出す
+            if (titleText != null) titleText.gameObject.SetActive(false);
+            if (subtitleText != null) subtitleText.gameObject.SetActive(false);
 
             if (judgeText != null)
             {
@@ -129,10 +141,41 @@ namespace TjaPlayer
 
         void Update()
         {
+            UpdateTitle();
+
             if (judge == null) return;
             UpdateCombo();
             UpdateScore();
             UpdateJudge();
+        }
+
+        // --- 曲名 ---
+
+        void UpdateTitle()
+        {
+            if (titleShown || player == null || player.Song == null) return;
+            titleShown = true;
+
+            SetLabel(titleText, player.Song.Title);
+            SetLabel(subtitleText, player.Song.Subtitle);
+        }
+
+        /// <summary>文字を設定して表示する。空なら非表示にする</summary>
+        static void SetLabel(TMP_Text text, string value)
+        {
+            if (text == null) return;
+
+            bool has = !string.IsNullOrEmpty(value);
+            text.gameObject.SetActive(has);
+            if (!has) return;
+
+            // Dynamic のフォントアセットなら、表示前に文字を生成しておく(初回表示の引っかかり防止)
+            if (text.font != null)
+            {
+                string missing;
+                text.font.TryAddCharacters(value, out missing);
+            }
+            text.text = value;
         }
 
         // --- コンボ ---
