@@ -219,6 +219,7 @@ RectTransform:
   - {fileID: 1002636456}
   - {fileID: 2126942958}
   - {fileID: 1235151223}
+  - {fileID: 432432828}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
@@ -442,6 +443,81 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &432432827
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 432432828}
+  - component: {fileID: 432432830}
+  - component: {fileID: 432432829}
+  m_Layer: 5
+  m_Name: CourseBudge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &432432828
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 432432827}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 90421579}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0.5, y: 0.5}
+  m_AnchorMax: {x: 0.5, y: 0.5}
+  m_AnchoredPosition: {x: -810, y: 0}
+  m_SizeDelta: {x: 240, y: 80}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!114 &432432829
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 432432827}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!222 &432432830
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 432432827}
+  m_CullTransparentMesh: 1
 --- !u!1 &519420028
 GameObject:
   m_ObjectHideFlags: 0
@@ -850,6 +926,67 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 776249591}
   m_CullTransparentMesh: 1
+--- !u!1 &803165032
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 803165034}
+  - component: {fileID: 803165033}
+  m_Layer: 0
+  m_Name: ChartCourseBadge
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &803165033
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803165032}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 34d786b3d431f45179fb81845c44bdaf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TjaPlayer.ChartCourseBadge
+  player: {fileID: 1800154342}
+  badge: {fileID: 432432829}
+  originalSprites:
+    easy: {fileID: 6793965228608428691, guid: 3e5948ba4a48a44f0a98dcae7639e68a, type: 3}
+    normal: {fileID: 5582896438644663262, guid: 92b4667fad388459a9ea0ed9d1371e3d, type: 3}
+    hard: {fileID: 8412826978458898390, guid: 2a0cfad18489c41e6a1984946faa21b5, type: 3}
+    oni: {fileID: -9104039327942814211, guid: 157f8d7c3689541d0b57ef02f2b90cd0, type: 3}
+    edit: {fileID: -8257384050437709794, guid: 99a0aaf97374146d1b3057d710146d30, type: 3}
+  tjaSprites:
+    easy: {fileID: -6197868625452798796, guid: 64f0c171c54cb4f9a9bcdb191576cf5a, type: 3}
+    normal: {fileID: 160982901869175146, guid: 80e5e09ba031d48f2ae31dc78550e95d, type: 3}
+    hard: {fileID: -3434412853000223410, guid: 3c78e713360ad4cd9a1b3f3a3ba2aea1, type: 3}
+    oni: {fileID: -9104039327942814211, guid: 157f8d7c3689541d0b57ef02f2b90cd0, type: 3}
+    edit: {fileID: 2929787424202179704, guid: 34ec92131aaef4faa8a83a36e0b3ffb9, type: 3}
+  followSettings: 1
+  useNativeSize: 1
+  levelText: {fileID: 0}
+--- !u!4 &803165034
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 803165032}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 286.1083, y: 515.86707, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &986027082
 GameObject:
   m_ObjectHideFlags: 0
@@ -1664,6 +1801,7 @@ SceneRoots:
   - {fileID: 1800154344}
   - {fileID: 1835219049}
   - {fileID: 1177895048}
+  - {fileID: 803165034}
   - {fileID: 525359954}
   - {fileID: 986027084}
   - {fileID: 90421579}
