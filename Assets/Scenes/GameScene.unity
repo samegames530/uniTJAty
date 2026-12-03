@@ -1140,7 +1140,7 @@ MonoBehaviour:
   countUpSpeed: 12
   countUpMinPerSecond: 1000
   judgeText: {fileID: 1235151224}
-  judgeAnchor: {fileID: 1235151223}
+  judgeAnchor: {fileID: 986027084}
   judgeOffset: {x: 0, y: 120}
   goodLabel: Good
   okLabel: OK
@@ -1517,7 +1517,7 @@ MonoBehaviour:
   kaSe: {fileID: 8300000, guid: 685dc98e7f4be4ee6bdd300adf7e6925, type: 3}
   autoPlay: 0
   autoRollPerSecond: 15
-  showDebugGui: 1
+  showDebugGui: 0
 --- !u!1 &2126942957
 GameObject:
   m_ObjectHideFlags: 0
