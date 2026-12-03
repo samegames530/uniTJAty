@@ -104,6 +104,7 @@ namespace TjaPlayer
         public bool IsPlaying { get; private set; }
         public TjaSong Song { get; private set; }
         public IReadOnlyList<TjaNote> Notes { get { return notes; } }
+        public TjaCourse CourseData { get; private set; }
 
         // --- 内部 ---
         AudioSource audioSource;
@@ -111,6 +112,7 @@ namespace TjaPlayer
         List<TjaBarLine> bars = new List<TjaBarLine>();
 
         NoteView[] noteViews;
+        bool[] noteHidden;       // 叩かれて消えたノーツ
         SpriteRenderer[] barViews;
         readonly Stack<NoteView> notePool = new Stack<NoteView>();
         readonly Stack<SpriteRenderer> barPool = new Stack<SpriteRenderer>();
@@ -149,6 +151,7 @@ namespace TjaPlayer
                 Debug.LogError("指定の難易度がありません: " + course);
                 yield break;
             }
+            CourseData = c;
             notes = c.GetNotes(branch);
             bars = c.GetBarLines(branch);
 
@@ -179,6 +182,7 @@ namespace TjaPlayer
             halfWidth = cam.orthographicSize * cam.aspect;
 
             noteViews = new NoteView[notes.Count];
+            noteHidden = new bool[notes.Count];
             barViews = new SpriteRenderer[bars.Count];
             noteCull = barCull = 0;
 
@@ -333,6 +337,12 @@ namespace TjaPlayer
                 var n = notes[i];
                 if (n.Time - SongTime > maxLookaheadSeconds) break;
 
+                if (noteHidden[i])
+                {
+                    if (i == noteCull) noteCull++;
+                    continue;
+                }
+
                 float v = Speed(n.Bpm, n.Scroll, k);
                 bool isLong = n.IsRoll || n.IsBalloon;
 
@@ -387,6 +397,14 @@ namespace TjaPlayer
             v.Root.SetActive(false);
             notePool.Push(v);
             noteViews[i] = null;
+        }
+
+        /// <summary>叩かれたノーツを即座に消す(判定側から呼ぶ)</summary>
+        public void HideNote(int index)
+        {
+            if (noteHidden == null || index < 0 || index >= noteHidden.Length) return;
+            noteHidden[index] = true;
+            ReleaseNote(index);
         }
 
         /// <summary>ノーツの種類に合わせてスプライトを割り当てる(取得直後に1回だけ)</summary>
