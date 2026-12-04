@@ -1592,7 +1592,7 @@ MonoBehaviour:
   subtitleText: {fileID: 1082732076}
   comboText: {fileID: 1002636457}
   comboLabel: {fileID: 2126942957}
-  minComboShown: 10
+  minComboShown: 3
   punchScale: 0.15
   punchDuration: 0.1
   tiers:
