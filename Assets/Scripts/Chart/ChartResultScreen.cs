@@ -24,6 +24,16 @@ namespace TjaPlayer
         [SerializeField] TMP_Text badText;
         [SerializeField] TMP_Text rollText;
         [SerializeField] TMP_Text maxComboText;
+
+        [Header("クリアゲージ")]
+        [Tooltip("ゲージの最終値(%)。ゲージが無いときは非表示")]
+        [SerializeField] TMP_Text gaugeText;
+        [Tooltip("クリア / 未クリアの表示。ゲージが無いときは非表示")]
+        [SerializeField] TMP_Text clearText;
+        [SerializeField] string clearLabel = "CLEAR";
+        [SerializeField] string failedLabel = "FAILED";
+        [SerializeField] Color clearColor = new Color(1f, 0.85f, 0.2f);
+        [SerializeField] Color failedColor = new Color(0.6f, 0.65f, 0.8f);
         [Tooltip("全良 / フルコンボの表示(該当しなければ非表示)")]
         [SerializeField] TMP_Text awardText;
         [SerializeField] string allGoodLabel = "全良";
@@ -76,6 +86,19 @@ namespace TjaPlayer
             SetNumber(badText, result.BadCount);
             SetNumber(rollText, result.RollCount);
             SetNumber(maxComboText, result.MaxCombo);
+
+            // ゲージ: 10000 = 100%
+            if (gaugeText != null)
+            {
+                gaugeText.gameObject.SetActive(result.HasGauge);
+                if (result.HasGauge) gaugeText.SetText("{0}%", result.Gauge / 100);
+            }
+            if (clearText != null)
+            {
+                string label = !result.HasGauge ? "" : (result.IsCleared ? clearLabel : failedLabel);
+                SetLabel(clearText, label);
+                if (result.HasGauge) clearText.color = result.IsCleared ? clearColor : failedColor;
+            }
             SetNumber(scoreText, 0);
 
             if (awardText != null)

@@ -28,6 +28,11 @@ namespace TjaPlayer
         public int MaxCombo;
         public int TotalHitNotes;
 
+        public bool HasGauge;        // ゲージがあるか(ChartFlow に ChartGauge を割り当てたとき)
+        public int Gauge;            // 0〜10000
+        public int ClearLine;
+        public bool IsCleared;
+
         /// <summary>全良: 可も不可も無い</summary>
         public bool IsAllGood
         {
@@ -45,6 +50,8 @@ namespace TjaPlayer
     {
         [SerializeField] ChartPlayer player;
         [SerializeField] ChartJudge judge;
+        [Tooltip("クリアゲージ。割り当てるとリザルトにクリア/未クリアが入る(任意)")]
+        [SerializeField] ChartGauge gauge;
 
         [Header("リザルトへの移行")]
         [Tooltip("曲の終了からリザルトを出すまでの待ち時間(秒)")]
@@ -114,7 +121,12 @@ namespace TjaPlayer
                 BadCount = judge.BadCount,
                 RollCount = judge.RollCount,
                 MaxCombo = judge.MaxCombo,
-                TotalHitNotes = judge.TotalHitNotes
+                TotalHitNotes = judge.TotalHitNotes,
+
+                HasGauge = gauge != null,
+                Gauge = gauge != null ? gauge.Gauge : 0,
+                ClearLine = gauge != null ? gauge.ClearLine : 0,
+                IsCleared = gauge != null && gauge.IsCleared
             };
         }
     }
