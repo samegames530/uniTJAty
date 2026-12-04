@@ -488,7 +488,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::TjaPlayer.ChartFlow
   player: {fileID: 1800154342}
   judge: {fileID: 1835219050}
-  gauge: {fileID: 0}
+  gauge: {fileID: 1052336512}
   waitSeconds: 3
   resultSceneName: ResultScene
   resultScreen: {fileID: 0}
@@ -1518,22 +1518,27 @@ MonoBehaviour:
     okRatio: 0.75
     badRatio: -0.5
     clearLine: 6000
+    fullGaugeGoodRatio: 0.75
   - course: 1
     okRatio: 0.75
     badRatio: -0.75
     clearLine: 7000
+    fullGaugeGoodRatio: 0.75
   - course: 2
     okRatio: 0.75
     badRatio: -1
     clearLine: 7000
+    fullGaugeGoodRatio: 0.75
   - course: 3
     okRatio: 0.5
     badRatio: -2
     clearLine: 8000
+    fullGaugeGoodRatio: 0.75
   - course: 4
     okRatio: 0.5
     badRatio: -2
     clearLine: 8000
+    fullGaugeGoodRatio: 0.75
   gainScale: 1
   comboTiers:
   - minCombo: 0
