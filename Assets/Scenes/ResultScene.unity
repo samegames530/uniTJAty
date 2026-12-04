@@ -570,8 +570,8 @@ MonoBehaviour:
   rollText: {fileID: 1650739334}
   maxComboText: {fileID: 2119565506}
   awardText: {fileID: 212472183}
-  allGoodLabel: ALL PERFECT!
-  fullComboLabel: "\u30D5\u30EB\u30B3\u30F3\u30DC!"
+  allGoodLabel: GOOD FULL COMBO!
+  fullComboLabel: FULL COMBO!
   scoreCountUpSeconds: 1.5
   inputLockSeconds: 1
   showFromLastOnStart: 1
