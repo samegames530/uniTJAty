@@ -79,6 +79,8 @@ namespace TjaPlayer
         [Header("Chart")]
         [Tooltip("絶対パス、または StreamingAssets からの相対パス")]
         [SerializeField] string tjaPath = "Songs/Sample/sample.tja";
+        [Tooltip("曲選択で選んだ曲・難易度があれば、下の Tja Path / Course より優先する")]
+        [SerializeField] bool useSelection = true;
         [SerializeField] CourseType course = CourseType.Oni;
         [SerializeField] BranchType branch = BranchType.Normal;
         [SerializeField] float leadInSeconds = 2f;
@@ -142,6 +144,13 @@ namespace TjaPlayer
 
         IEnumerator Start()
         {
+            // 曲選択から来た場合は、その曲・難易度で始める(プレイシーン単体で試すときは Inspector の値)
+            if (useSelection && ChartSelection.HasSelection)
+            {
+                tjaPath = ChartSelection.TjaPath;
+                course = ChartSelection.Course;
+            }
+
             // --- TJA ---
             string path = ResolvePath(tjaPath);
             if (!File.Exists(path))

@@ -5,6 +5,7 @@
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 
 namespace TjaPlayer
 {
@@ -36,7 +37,11 @@ namespace TjaPlayer
         [Tooltip("専用シーンで使う場合: 開始時に ChartResultData.Last を表示する")]
         [SerializeField] bool showFromLastOnStart = false;
 
-        [Tooltip("ドン/カッのキー(F/J/D/K)が押されたときに呼ばれる。シーン移動などをここに登録")]
+        [Header("シーン遷移")]
+        [Tooltip("決定キーを押したときに移動するシーン名(Build Settings に登録が必要)。空なら移動しない")]
+        [SerializeField] string songSelectSceneName = "SongSelect";
+
+        [Tooltip("ドン/カッのキー(F/J/D/K)が押されたときに、シーン移動に加えて呼ばれる(任意)")]
         public UnityEvent onContinue;
 
         ChartResultData data;
@@ -109,8 +114,16 @@ namespace TjaPlayer
                 {
                     shown = false;   // 二重に呼ばない
                     onContinue.Invoke();
+                    GoToSongSelect();
                 }
             }
+        }
+
+        /// <summary>曲選択シーンへ戻る(ボタンなどからも呼べる)</summary>
+        public void GoToSongSelect()
+        {
+            if (string.IsNullOrEmpty(songSelectSceneName)) return;
+            SceneManager.LoadScene(songSelectSceneName);
         }
 
         // ------------------------------------------------------------
