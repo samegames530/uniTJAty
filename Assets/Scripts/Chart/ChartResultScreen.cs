@@ -17,6 +17,7 @@ namespace TjaPlayer
         [SerializeField] TMP_Text titleText;
         [SerializeField] TMP_Text subtitleText;
         [SerializeField] TMP_Text scoreText;
+        [SerializeField] TMP_Text greatText;
         [SerializeField] TMP_Text goodText;
         [SerializeField] TMP_Text okText;
         [SerializeField] TMP_Text badText;
@@ -64,6 +65,7 @@ namespace TjaPlayer
             SetLabel(titleText, result.Title);
             SetLabel(subtitleText, result.Subtitle);
 
+            SetNumber(greatText, result.GreatCount);
             SetNumber(goodText, result.GoodCount);
             SetNumber(okText, result.OkCount);
             SetNumber(badText, result.BadCount);

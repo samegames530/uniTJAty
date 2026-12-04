@@ -56,9 +56,11 @@ namespace TjaPlayer
         [SerializeField] Transform judgeAnchor;
         [Tooltip("判定円からの位置(Canvas上のpx)")]
         [SerializeField] Vector2 judgeOffset = new Vector2(0f, 120f);
+        [SerializeField] string greatLabel = "GREAT";
         [SerializeField] string goodLabel = "良";
         [SerializeField] string okLabel = "可";
         [SerializeField] string badLabel = "不可";
+        [SerializeField] Color greatColor = new Color(0.45f, 0.95f, 1f);
         [SerializeField] Color goodColor = new Color(1f, 0.75f, 0.1f);
         [SerializeField] Color okColor = Color.white;
         [SerializeField] Color badColor = new Color(0.45f, 0.55f, 1f);
@@ -263,6 +265,10 @@ namespace TjaPlayer
 
             switch (e.Result)
             {
+                case JudgeResult.Great:
+                    judgeText.SetText(greatLabel);
+                    judgeColor = greatColor;
+                    break;
                 case JudgeResult.Good:
                     judgeText.SetText(goodLabel);
                     judgeColor = goodColor;

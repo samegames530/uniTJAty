@@ -1608,9 +1608,11 @@ MonoBehaviour:
   judgeText: {fileID: 1235151224}
   judgeAnchor: {fileID: 986027084}
   judgeOffset: {x: 0, y: 120}
+  greatLabel: GREAT
   goodLabel: Good
   okLabel: OK
   badLabel: Bad
+  greatColor: {r: 0.45, g: 0.95, b: 1, a: 1}
   goodColor: {r: 1, g: 0.75, b: 0.1, a: 1}
   okColor: {r: 1, g: 1, b: 1, a: 1}
   badColor: {r: 0.45, g: 0.55, b: 1, a: 1}
@@ -2109,6 +2111,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TjaPlayer.ChartJudge
   player: {fileID: 1800154342}
+  useGreat: 1
+  greatMs: 16
   goodMs: 25.025
   okMs: 75.075
   badMs: 108.442

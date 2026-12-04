@@ -15,7 +15,7 @@ namespace TjaPlayer
 {
     public enum HitType { Don, Ka }
 
-    public enum JudgeResult { Good, Ok, Bad }
+    public enum JudgeResult { Great, Good, Ok, Bad }
 
     public struct JudgeEvent
     {
@@ -55,6 +55,10 @@ namespace TjaPlayer
         [SerializeField] ChartPlayer player;
 
         [Header("判定幅(ms)  ※アーケード準拠の初期値")]
+        [Tooltip("良の上の判定(Great)。得点は良と同じ。オフなら良として扱う")]
+        [SerializeField] bool useGreat = true;
+        [Tooltip("Greatの判定幅(ms)。良の判定幅より大きくしても、良の幅までに丸められる")]
+        [SerializeField] float greatMs = 16f;
         [SerializeField] float goodMs = 25.025f;
         [SerializeField] float okMs = 75.075f;
         [SerializeField] float badMs = 108.442f;
@@ -87,6 +91,7 @@ namespace TjaPlayer
         public int Score { get; private set; }
         public int Combo { get; private set; }
         public int MaxCombo { get; private set; }
+        public int GreatCount { get; private set; }
         public int GoodCount { get; private set; }
         public int OkCount { get; private set; }
         public int BadCount { get; private set; }     // 見逃し + 色違い
@@ -148,7 +153,7 @@ namespace TjaPlayer
                 scoreDiff = 200;
             }
 
-            Score = Combo = MaxCombo = GoodCount = OkCount = BadCount = RollCount = 0;
+            Score = Combo = MaxCombo = GreatCount = GoodCount = OkCount = BadCount = RollCount = 0;
             initialized = true;
         }
 
@@ -264,6 +269,7 @@ namespace TjaPlayer
                 if (!wrongColorIsBad) return;
                 r = JudgeResult.Bad;
             }
+            else if (useGreat && abs <= Math.Min(greatMs, goodMs) * 0.001) r = JudgeResult.Great;
             else if (abs <= goodMs * 0.001) r = JudgeResult.Good;
             else if (abs <= okMs * 0.001) r = JudgeResult.Ok;
             else r = JudgeResult.Bad;
@@ -332,7 +338,9 @@ namespace TjaPlayer
             {
                 Combo++;
                 if (Combo > MaxCombo) MaxCombo = Combo;
-                if (r == JudgeResult.Good) GoodCount++; else OkCount++;
+                if (r == JudgeResult.Great) GreatCount++;
+                else if (r == JudgeResult.Good) GoodCount++;
+                else OkCount++;
 
                 lastPoints = CalcPoints(n, r);
                 Score += lastPoints;
@@ -437,7 +445,8 @@ namespace TjaPlayer
             string last = "-";
             if (hasLastEvent)
             {
-                string name = lastEvent.Result == JudgeResult.Good ? "良" :
+                string name = lastEvent.Result == JudgeResult.Great ? "GREAT" :
+                              lastEvent.Result == JudgeResult.Good ? "良" :
                               lastEvent.Result == JudgeResult.Ok ? "可" : "不可";
                 last = lastEvent.IsMiss
                     ? name + " (見逃し)"
@@ -445,8 +454,8 @@ namespace TjaPlayer
             }
 
             GUI.Label(new Rect(20, 20, 600, 200),
-                string.Format("Score {0}\nCombo {1}  (Max {2})\n良 {3}  可 {4}  不可 {5}\n連打 {6}\n{7}",
-                    Score, Combo, MaxCombo, GoodCount, OkCount, BadCount, RollCount, last),
+                string.Format("Score {0}\nCombo {1}  (Max {2})\nGreat {3}  良 {4}  可 {5}  不可 {6}\n連打 {7}\n{8}",
+                    Score, Combo, MaxCombo, GreatCount, GoodCount, OkCount, BadCount, RollCount, last),
                 style);
         }
     }

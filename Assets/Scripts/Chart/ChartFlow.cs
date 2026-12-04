@@ -20,6 +20,7 @@ namespace TjaPlayer
         public int Level;
 
         public int Score;
+        public int GreatCount;
         public int GoodCount;
         public int OkCount;
         public int BadCount;
@@ -107,6 +108,7 @@ namespace TjaPlayer
                 Level = course != null ? course.Level : 0,
 
                 Score = judge.Score,
+                GreatCount = judge.GreatCount,
                 GoodCount = judge.GoodCount,
                 OkCount = judge.OkCount,
                 BadCount = judge.BadCount,
