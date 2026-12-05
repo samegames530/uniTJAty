@@ -7,7 +7,8 @@
 #
 .utmp/
 .vscode/
-Assets/StreamingAssets/
+/Assets/StreamingAssets/Songs/*
+!/Assets/StreamingAssets/Songs/.gitkeep
 /[Ll]ibrary/
 /[Tt]emp/
 /[Oo]bj/
