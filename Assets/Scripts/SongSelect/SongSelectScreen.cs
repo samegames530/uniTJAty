@@ -2,7 +2,7 @@
 // 曲選択画面。曲リスト(ホイール状)→ 難易度選択 → プレイシーンへ。
 //
 // 操作:  D / ↑ / ←  = 前    K / ↓ / →  = 次    F / J / Enter / Space = 決定    Esc = 戻る
-//   曲リストで決定 → 難易度選択 → 決定でプレイ開始(譜面が1つだけの曲は即開始)
+//   曲リストで決定 → 難易度選択 → 決定でプレイ開始(譜面が1つだけの曲でも難易度選択は表示する)
 
 using System;
 using System.Collections;
@@ -468,13 +468,8 @@ namespace TjaPlayer
         {
             PlaySe(decideSe);
 
-            // 譜面が1つだけなら選ぶ意味がないので、そのまま始める
-            if (entries[index].Song.Courses.Count == 1)
-            {
-                Launch();
-                return;
-            }
-
+            // 譜面が1つだけの曲でも、難易度選択画面は必ず表示する
+            // (ゲームオプションへ進むボタンなどを、この画面に置くため)
             phase = Phase.Courses;
             RefreshCourses();
         }
