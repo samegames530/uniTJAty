@@ -95,6 +95,7 @@ namespace TjaPlayer
         public CourseType Course = CourseType.Oni;
         public int Level;
         public int ScoreInit;
+        public int ScoreInitStatic;   // SCOREINIT の2つ目の値(真打・固定点モード用)。無ければ0
         public int ScoreDiff;
         public List<int> Balloon = new List<int>();
         public bool IsDouble;   // STYLE:Double(現状は読み飛ばし)
@@ -290,7 +291,14 @@ namespace TjaPlayer
                 case "COURSE": course.Course = ParseCourse(val); break;
                 case "LEVEL": course.Level = (int)ParseDouble(val, 0); break;
                 case "BALLOON": course.Balloon = ParseIntList(val); break;
-                case "SCOREINIT": course.ScoreInit = ParseIntList(val).FirstOrDefault(); break;
+                case "SCOREINIT":
+                    {
+                        // 「SCOREINIT:1000,2810」のようにカンマ区切りで2つ書かれることがある
+                        var inits = ParseIntList(val);
+                        course.ScoreInit = inits.Count > 0 ? inits[0] : 0;
+                        course.ScoreInitStatic = inits.Count > 1 ? inits[1] : 0;
+                        break;
+                    }
                 case "SCOREDIFF": course.ScoreDiff = ParseIntList(val).FirstOrDefault(); break;
                 case "STYLE":
                     string v = val.ToLowerInvariant();

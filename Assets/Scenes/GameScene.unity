@@ -2316,6 +2316,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TjaPlayer.ChartJudge
   player: {fileID: 1800154342}
+  scoreMode: 1
+  followScoreSettings: 0
   useGreat: 1
   greatMs: 16
   goodMs: 25.025

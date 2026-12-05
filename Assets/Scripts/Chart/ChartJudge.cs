@@ -17,6 +17,29 @@ namespace TjaPlayer
 
     public enum JudgeResult { Great, Good, Ok, Bad }
 
+    /// <summary>スコアの計算方式</summary>
+    public enum ScoreMode
+    {
+        Standard = 0,   // SCOREINIT + SCOREDIFF × コンボ倍率。ゴーゴー中は1.2倍
+        Static = 1      // 1ノーツの点数が固定(SCOREDIFFを0として扱う)。ゴーゴーのボーナスなし
+    }
+
+    /// <summary>スコア方式の設定。PlayerPrefs に保存される(設定画面から変更する用)</summary>
+    public static class ScoreModeSettings
+    {
+        const string Key = "ScoreMode";
+
+        public static ScoreMode Mode
+        {
+            get { return (ScoreMode)PlayerPrefs.GetInt(Key, (int)ScoreMode.Standard); }
+            set
+            {
+                PlayerPrefs.SetInt(Key, (int)value);
+                PlayerPrefs.Save();
+            }
+        }
+    }
+
     public struct JudgeEvent
     {
         public int Index;            // ChartPlayer.Notes 内のインデックス
@@ -53,6 +76,13 @@ namespace TjaPlayer
     public class ChartJudge : MonoBehaviour
     {
         [SerializeField] ChartPlayer player;
+
+        [Header("スコア")]
+        [Tooltip("Standard: コンボ数でSCOREDIFFが増え、ゴーゴー中は1.2倍\n" +
+                 "Static: 1ノーツの点数が固定(SCOREDIFFを0として扱う)。ゴーゴーのボーナスなし")]
+        [SerializeField] ScoreMode scoreMode = ScoreMode.Standard;
+        [Tooltip("オンなら ScoreModeSettings(設定画面の値)を使う。オフなら上の Score Mode を使う")]
+        [SerializeField] bool followScoreSettings = true;
 
         [Header("判定幅(ms)  ※アーケード準拠の初期値")]
         [Tooltip("良の上の判定(Great)。得点は良と同じ。オフなら良として扱う")]
@@ -110,6 +140,10 @@ namespace TjaPlayer
         int cursor;                     // 未処理の最初のノーツ
         bool initialized;
         int scoreInit, scoreDiff;
+        ScoreMode activeMode = ScoreMode.Standard;
+
+        /// <summary>この演奏で使っているスコア方式</summary>
+        public ScoreMode ActiveScoreMode { get { return activeMode; } }
 
         int longIndex = -1;             // 連打・風船の打数を数えている対象
         int longHits;
@@ -154,6 +188,14 @@ namespace TjaPlayer
             }
 
             Score = Combo = MaxCombo = GreatCount = GoodCount = OkCount = BadCount = RollCount = 0;
+            activeMode = followScoreSettings ? ScoreModeSettings.Mode : scoreMode;
+            if (activeMode == ScoreMode.Static)
+            {
+                // SCOREINIT の2つ目の値(真打用の固定点)があればそれを使う。無ければ1つ目の値
+                int fixedPoints = (c != null && c.ScoreInitStatic > 0) ? c.ScoreInitStatic : scoreInit;
+                scoreInit = fixedPoints > 0 ? fixedPoints : 1000;
+            }
+
             initialized = true;
         }
 
@@ -355,15 +397,25 @@ namespace TjaPlayer
         }
 
         /// <summary>
-        /// 1ノーツの得点。SCOREINIT + SCOREDIFF × コンボ倍率 を基本に、
-        /// 可は半分、ゴーゴータイムは1.2倍、10点単位で切り捨て。
+        /// 1ノーツの得点(10点単位で切り捨て)。可は半分。
+        ///   Standard: SCOREINIT + SCOREDIFF × コンボ倍率、ゴーゴー中は1.2倍
+        ///   Static  : SCOREINIT で固定。コンボ・ゴーゴーの影響を受けない
         /// コンボ数はこのノーツを叩いたあとの値で数える。
         /// </summary>
         int CalcPoints(TjaNote n, JudgeResult r)
         {
-            double p = scoreInit + (double)scoreDiff * ComboMultiplier(Combo);
+            double p;
+            if (activeMode == ScoreMode.Static)
+            {
+                p = scoreInit;
+            }
+            else
+            {
+                p = scoreInit + (double)scoreDiff * ComboMultiplier(Combo);
+                if (n.Gogo) p *= 1.2;
+            }
+
             if (r == JudgeResult.Ok) p *= 0.5;
-            if (n.Gogo) p *= 1.2;
             return (int)(p / 10.0) * 10;
         }
 
